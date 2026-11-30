@@ -1,4 +1,4 @@
-#define LOCAL
+//#define LOCAL
 
 #include <bits/stdc++.h>
 using namespace std;
@@ -53,7 +53,42 @@ int32_t main () {
     int t; cin >> t;
     while (t--) {
 
+        int a, x, k; cin >> a >> x >> k;
 
+        // They say we can BSTA on number of rounds
+
+        int ans = 0;
+        int l = 1, r = 30 * (k + 1);
+        while (l <= r) {
+            print(l, r);
+
+            int mid = (l + r) / 2;
+
+            // sunny runs this far: a + x * rounds;
+            int sunny = a + x * mid;
+
+            
+            int rem = mid % (k + 1); // num blocks with 1 extra
+            int q = mid / (k + 1); // block size
+
+            print(k + 1, r, q);
+
+            int aubrey = (k + 1 - rem) * ((1LL << (q)) - 1) + rem * ((1LL << (q + 1)) - 1);
+
+            print(mid, sunny, aubrey);
+
+            if (aubrey < sunny) {
+                ans = mid;
+                l = mid + 1;
+            }
+            else {
+                r = mid - 1;
+            }
+
+            print(l, r);
+        }
+
+        cout << a + x * ans << endl;
 
 
 

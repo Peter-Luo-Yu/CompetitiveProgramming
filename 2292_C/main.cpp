@@ -1,4 +1,4 @@
-#define LOCAL
+//#define LOCAL
 
 #include <bits/stdc++.h>
 using namespace std;
@@ -52,13 +52,29 @@ int32_t main () {
     
     int t; cin >> t;
     while (t--) {
+        int n; cin >> n;
+        string s; cin >> s;
+
+        if (n % 2 == 1) {
+            cout << "NO" << endl;
+            continue;
+        }
 
 
+        int alt = true;
+        for (int i = 0; i < n - 1; i++) {
+            if (s[i] == s[i + 1]) {
+                alt = false;
+            }
+        }
 
+        
+        cout << (alt ? "NO" : "YES") << endl;
+        
 
 
     }
 
-
+    
     return 0;
 }

@@ -1,4 +1,4 @@
-#define LOCAL
+//#define LOCAL
 
 #include <bits/stdc++.h>
 using namespace std;
@@ -53,9 +53,41 @@ int32_t main () {
     int t; cin >> t;
     while (t--) {
 
+        int n; cin >> n;
+        vector<int> a(n), b(n);
+ 
+        for (int i = 0; i < n; i++) cin >> a[i];
+        for (int i = 0; i < n; i++) cin >> b[i];
 
 
+        // dp[i][0] = max diff when player 1 is on the left
+        // dp[i][1] = max diff when player 2 is on the left
+        
+        vector<vector<int>> dp (n + 1, vector<int> (2));
+        dp[n][0] = 0;
+        dp[n][1] = 0;
 
+
+        for (int i = n - 1; i >= 0; i--) {
+
+            // sunny on the left
+            dp[i][0] = max(a[i] - b[i] + dp[i + 1][0], dp[i + 1][1]);
+           
+            // aubrey on left
+            dp[i][1] = min(b[i] - a[i] + dp[i + 1][1], dp[i + 1][0]);
+        }
+
+        print(dp);
+
+        if (dp[0][0] == 0) {
+            cout << "Draw" << endl;
+        }
+        else if (dp[0][0] > 0) {
+            cout << "Sunny" << endl;
+        }
+        else {
+            cout << "Aubrey" << endl;
+        }
 
     }
 

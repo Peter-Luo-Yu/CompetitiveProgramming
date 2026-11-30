@@ -1,4 +1,4 @@
-#define LOCAL
+//#define LOCAL
 
 #include <bits/stdc++.h>
 using namespace std;
@@ -53,10 +53,41 @@ int32_t main () {
     int t; cin >> t;
     while (t--) {
 
+        int n, k, p; cin >> n >> k >> p;
+
+        vector<int> arr (n);
+        for (int i = 0; i < n; i++) cin >> arr[i];
+
+        sort (arr.begin(), arr.end());
+
+        int ans = 0;
+        for (int i = 0; i < n; i+=k) {
+            print(i);
+            if (i <= n - k) {
+                int sum = 0;
+                for (int j = i; j < i + k; j++) {
+                    print(arr[j]);
+                    sum += arr[j];
+                }
+                
+                ans += max(p, sum);
+            }
+            else {
+                int sum = 0;
+                for (int j = i; j < n; j++) {
+                    sum += arr[j];
+                }
+                
+                ans += sum;
+
+            }
+        }
 
 
+        cout << ans << endl;
 
 
+        space;
     }
 
 

@@ -1,4 +1,4 @@
-#define LOCAL
+//#define LOCAL
 
 #include <bits/stdc++.h>
 using namespace std;
@@ -53,9 +53,41 @@ int32_t main () {
     int t; cin >> t;
     while (t--) {
 
-        
+        int l, a, b; cin >> l >> a >> b;
+
+        vector<bool> A(l), B(l);
 
 
+        //cout << "hi" << endl;
+
+        int start = 0;
+        A[start] = true;
+        int cur = (start + a) % l;
+        while (cur != start) {
+            A[cur] = true;
+            cur = (cur + a) % l;
+        }
+
+        //cout << "hi" << endl;
+
+        start = 0;
+        B[start] = true;
+        cur = (start + b) % l;
+        while (cur != start) {
+            B[cur] = true;
+            cur = (cur + b) % l;
+        }
+
+        //cout << "hi" << endl;
+
+        int ans = 0;
+        for (int i = 0; i < A.size(); i++) {
+            if (A[i] && B[i]) ans++;
+        }
+
+        cout << ans << endl;
+
+        //print(A, B, ans);
 
     }
 
