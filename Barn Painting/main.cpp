@@ -41,24 +41,84 @@ int gcd(int a, int b) {
     return a << shift;
 }
 
+int MOD = 1e9 + 7;
+
+int N = 1e5 + 5;
+vector<vector<int>> adj (N), dp (N, vector<int> (3));
+vector<int> color (N, -1);
+
+void dfs (int s, int p) {
+    // prod0 = dp[s][0]...
+    int prod0 = 1, prod1 = 1, prod2 = 1;
+
+    for (auto u : adj[s]) {
+        if (u == p) continue;
+
+        // compute the results for children first
+        dfs (u, s);
+        
+        // sum the number of ways an INDIVIDUAL child can be colored 
+        // multiply the sum across all children
+
+        prod0 = (prod0 * (dp[u][1] + dp[u][2])) % MOD;
+        prod1 = (prod1 * (dp[u][0] + dp[u][2])) % MOD;
+        prod2 = (prod2 * (dp[u][0] + dp[u][1])) % MOD;
+    }
+
+    if (color[s] != -1) {
+        for (int i = 0; i < 3; i++) {
+            if (color[s] == i) {
+                if (i == 0) {
+                    dp[s][0] = prod0;
+                }
+                else if (i == 1) {
+                    dp[s][1] = prod1;
+                }
+                else {
+                    dp[s][2] = prod2;
+                }
+            }
+            else {
+                dp[s][i] = 0;
+            }
+        }
+    }
+    else {
+        dp[s][0] = prod0;
+        dp[s][1] = prod1;
+        dp[s][2] = prod2;
+    }
+
+}
+
 int32_t main () {
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
 
     #ifdef LOCAL
-        freopen("input.txt", "r", stdin);
-        freopen("output.txt", "w", stdout);
+        freopen("barnpainting.in", "r", stdin);
+        freopen("barnpainting.out", "w", stdout);
     #endif    
     
-    int t; cin >> t;
-    while (t--) {
-
-
-
-
-
+    int n, k; cin >> n >> k;
+    for (int i = 0; i < n - 1; i++) {
+        int a, b; cin >> a >> b; a--, b--;
+        adj[a].push_back(b);
+        adj[b].push_back(a);
     }
 
+    for (int i = 0; i < k; i++) {
+        int v, c; cin >> v >> c; v--, c--;
+        color[v] = c;
+    }
+
+    //print(color);
+
+    dfs (0, -1);
+
+    //print(dp);
+
+    cout << (dp[0][0] + dp[0][1] + dp[0][2]) % MOD << endl;
 
     return 0;
 }
