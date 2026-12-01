@@ -41,6 +41,62 @@ int gcd(int a, int b) {
     return a << shift;
 }
 
+int n;
+vector<vector<int>> adj;
+vector<int> dp, depth, subtreeSize; // depth is really height
+
+void calc (int s, int p) {
+    int sz = 1; // this trick fixes the leaf problem 
+    int d = 0;
+    for (auto u : adj[s]) {
+        if (u == p) continue;
+        calc (u, s);
+        d = max(d, depth[u]);
+        sz += subtreeSize[u];
+    }
+
+    depth[s] = d + 1;
+    subtreeSize[s] = sz;
+}
+
+
+void dfs (int s, int p) {  
+    int children = 0;  
+    if (p == -1) {
+        children++;
+    }
+    children += adj[s].size();
+
+    print(children);
+
+    if (children == 1) { // no children
+        dp[s] = 0;
+    }
+    else if (children == 2) { // 1 child -> kill him and save the rest below
+        for (auto u : adj[s]) {
+            if (u != p) dfs(u, s);
+            dp[s] = subtreeSize[u] - 1;
+        }
+        
+    }
+    else { // 2 children -> kill one save the other and vice versa
+        int child1 = -1, child2 = -1;
+        for (auto u : adj[s]) {
+            if (u != p) dfs(u, s);
+
+            if (child1 == -1) {
+                child1 = u;
+            }
+            else {
+                child2 = u;
+            }
+        }
+
+        dp[s] = max(subtreeSize[child1] - 1 + dp[child2], subtreeSize[child2] - 1 + dp[child1]);
+    }
+}
+
+
 int32_t main () {
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
@@ -50,12 +106,36 @@ int32_t main () {
         freopen("output.txt", "w", stdout);
     #endif    
     
+    // core of the problem is to realize that you always 
+    // cut off 1 of the 2 edges extending from the infected root
+    // dp[i] = ans if vertex i is infected
+
     int t; cin >> t;
     while (t--) {
 
-        
+        int n; cin >> n;
+        adj = vector<vector<int>> (n);
+        dp = vector<int> (n);
+        depth = vector<int> (n); 
+        subtreeSize = vector<int> (n);
+
+        for (int i = 0; i < n - 1; i++) {
+            int a, b; cin >> a >> b; a--, b--;
+            adj[a].push_back(b);
+            adj[b].push_back(a);
+        }
+
+        calc(0, -1);
+
+        print(depth);
+        print(subtreeSize);
+
+        dfs(0, -1);
+
+        print(dp);
 
 
+        space;
 
     }
 
