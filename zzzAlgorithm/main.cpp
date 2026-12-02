@@ -189,35 +189,39 @@ struct SegmentTree {
 
 
 
-struct BinaryLift {
-    ll n, l, timer; 
-    vector<ll> tin, tout, depth;
-    vector<vector<ll>> adj, up;
 
-    BinaryLift (vector<vector<ll>> &g) { 
+struct BinaryLift {
+    int n, l, timer;
+    vector<int> tin, tout, depth;
+    vector<vector<int>> adj, up;
+
+    BinaryLift(vector<vector<int>> &g) {
         n = g.size();
         adj = g;
         preprocess(0);
     }
 
-    void preprocess(ll root) {
+    void preprocess(int root) {
         tin.resize(n);
         tout.resize(n);
         depth.resize(n);
         timer = 0;
         l = ceil(log2(n));
-        up.assign(n, vector<ll>(l + 1));
+        up.assign(n, vector<int>(l + 1));
         dfs(root, root);
     }
 
-    void dfs(ll v, ll p) {
+    void dfs(int v, int p) {
         tin[v] = ++timer;
-        depth[v] = (v == p ? 0 : depth[p] + 1);   
+        depth[v] = (v == p ? 0 : depth[p] + 1);
+
         up[v][0] = p;
-        for (ll i = 1; i <= l; ++i) {
+
+        for (int i = 1; i <= l; ++i) {
             up[v][i] = up[up[v][i-1]][i-1];
         }
-        for (ll u : adj[v]) {
+
+        for (int u : adj[v]) {
             if (u != p) {
                 dfs(u, v);
             }
@@ -226,27 +230,44 @@ struct BinaryLift {
         tout[v] = ++timer;
     }
 
-
-    bool is_ancestor(ll u, ll v) {
+    bool is_ancestor(int u, int v) {
         return tin[u] <= tin[v] && tout[u] >= tout[v];
     }
 
-    ll lca(ll u, ll v) {
+    int lca(int u, int v) {
         if (is_ancestor(u, v))
             return u;
         if (is_ancestor(v, u))
             return v;
-        for (ll i = l; i >= 0; --i) {
+
+        for (int i = l; i >= 0; --i) {
             if (!is_ancestor(up[u][i], v))
                 u = up[u][i];
         }
+
         return up[u][0];
     }
 
-    ll dist(ll u, ll v) {
+    int dist(int u, int v) {
         return depth[u] + depth[v] - 2 * depth[lca(u, v)];
     }
+
+    // Returns -1 if the k-th ancestor does not exist.
+    int kth_ancestor(int v, int k) {
+        if (depth[v] < k) return -1;
+
+        for (int i = l; i >= 0; --i) {
+            if (k & (1LL << i)) {
+                v = up[v][i];
+            }
+        }
+
+        return v;
+    }
 };
+
+
+
 
 int gcd(int a, int b, int& x, int& y) {
     if (b == 0) {

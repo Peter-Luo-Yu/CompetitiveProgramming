@@ -1,4 +1,4 @@
-#define LOCAL
+//#define LOCAL
 
 #include <bits/stdc++.h>
 using namespace std;
@@ -74,21 +74,25 @@ void dfs (int s, int p) {
     }
     else if (children == 2) { // 1 child -> kill him and save the rest below
         for (auto u : adj[s]) {
-            if (u != p) dfs(u, s);
-            dp[s] = subtreeSize[u] - 1;
+            if (u != p) {
+                dfs(u, s);
+                dp[s] = subtreeSize[u] - 1;
+            }
         }
         
     }
     else { // 2 children -> kill one save the other and vice versa
         int child1 = -1, child2 = -1;
         for (auto u : adj[s]) {
-            if (u != p) dfs(u, s);
+            if (u != p) {
+                dfs(u, s);
 
-            if (child1 == -1) {
-                child1 = u;
-            }
-            else {
-                child2 = u;
+                if (child1 == -1) {
+                    child1 = u;
+                }
+                else {
+                    child2 = u;
+                }
             }
         }
 
@@ -134,6 +138,7 @@ int32_t main () {
 
         print(dp);
 
+        cout << dp[0] << endl;
 
         space;
 
