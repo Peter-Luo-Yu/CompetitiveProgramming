@@ -1,4 +1,4 @@
-#define LOCAL
+//#define LOCAL
 
 #include <bits/stdc++.h>
 using namespace std;
@@ -41,6 +41,78 @@ int gcd(int a, int b) {
     return a << shift;
 }
 
+
+
+int N = 2e5 + 5;
+vector<vector<int>> adj (N);
+vector<int> sz (N), dp (N), depth(N);
+
+
+void calcSz (int u, int p) {
+    int size = 1;
+    for (auto v : adj[u]) {
+        if (v == p) continue;
+        depth[v] = depth[u] + 1;
+        calcSz(v, u);
+        size += sz[v];
+    }
+    sz[u] = size;
+}
+
+
+// dp[i] = the score for the subtree of i
+void calcDp (int u, int p) {
+    int score = 0;
+    for (auto v : adj[u]) {
+        if (v == p) continue;
+        calcDp (v, u);
+        score += dp[v];
+    }
+
+    dp[u] = score + sz[u];
+}
+
+
+int ans = -1e18;
+
+void dfs (int u, int p) {
+    ans = max (ans, dp[u]);
+
+    for (auto v : adj[u]) {
+        if (v == p) continue;
+
+        // we are trying to make the child the new root
+        // this is done by removing the child from the parent
+        // and inserting the parent below the child
+        
+        // Step 1: cut off the child from the parent
+
+        dp[u] -= dp[v];
+        dp[u] -= sz[v];
+        sz[u] -= sz[v];
+
+        // Step 2: insert the parent below the child
+
+        dp[v] += dp[u];
+        dp[v] += sz[u];
+        sz[v] += sz[u];
+
+        dfs (v, u);
+
+
+        // undo those 6 operations
+        sz[v] -= sz[u];
+        dp[v] -= sz[u];
+        dp[v] -= dp[u];
+
+        sz[u] += sz[v];
+        dp[u] += sz[v];
+        dp[u] += dp[v];
+    }
+}
+
+
+
 int32_t main () {
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
@@ -50,14 +122,31 @@ int32_t main () {
         freopen("output.txt", "w", stdout);
     #endif    
     
-    int t; cin >> t;
-    while (t--) {
 
-
-
-
-
+    int n; cin >> n;
+    for (int i = 0; i < n - 1; i++) {
+        int a, b; cin >> a >> b; a--, b--;
+        adj[a].push_back(b);
+        adj[b].push_back(a);
     }
+
+    // you can use an arbritary vertex
+    // but all 3 have to be consistent with that vertex
+
+    calcSz(0, -1);
+
+    print(sz);
+    print(depth);
+
+    calcDp(0, -1);
+
+    print(dp);
+
+    // now using some fancy reroot
+    dfs(0, -1);
+
+    cout << ans << endl;
+
 
 
     return 0;

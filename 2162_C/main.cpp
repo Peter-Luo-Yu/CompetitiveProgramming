@@ -1,4 +1,4 @@
-#define LOCAL
+//#define LOCAL
 
 #include <bits/stdc++.h>
 using namespace std;
@@ -53,8 +53,30 @@ int32_t main () {
     int t; cin >> t;
     while (t--) {
 
+        int a, b; cin >> a >> b;
 
+        bool impossible = false;
+        vector<int> ans;
 
+        for (int i = 0; i < 32; i++) {
+            // if a has a bit on and b doesn't or a has it off and b has it on
+            if ((a & (1LL << i)) != (b & (1LL << i))) {
+                
+                // remember 0 <= x <= a constraint
+                if ((1LL << i) > a) impossible = true;
+
+                ans.push_back(1LL << i);
+            }
+        }
+
+        if (impossible) {
+            cout << -1 << endl;
+            continue;
+        }
+
+        cout << ans.size() << endl;
+        for (auto a : ans) cout << a << " ";
+        if (ans.size() > 0) cout << endl;
 
 
     }
