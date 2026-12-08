@@ -1,4 +1,4 @@
-#define LOCAL
+//#define LOCAL
 
 #include <bits/stdc++.h>
 using namespace std;
@@ -53,7 +53,32 @@ int32_t main () {
     int t; cin >> t;
     while (t--) {
 
+        int n; cin >> n;
+        string s; cin >> s;
+        vector<char> arr (n);
 
+        for (int i = 0; i < n; i++) arr[i] = s[i];
+
+        char prev = -1;
+        int idx = -1;
+        for (int i = 0; i < n; i++) {
+            if (prev == -1) {
+                prev = arr[i];
+                continue;
+            }
+
+            if (arr[i] != prev) {
+                idx = i;
+                break;
+            }
+        }
+
+        if (idx == -1) {
+            cout << n << endl;
+        }
+        else {
+            cout << idx << endl;
+        }
 
 
 
